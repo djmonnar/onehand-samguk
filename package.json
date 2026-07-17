@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "character:new": "node tools/character-pipeline/cli.mjs new",
+    "character:pack": "node tools/character-pipeline/cli.mjs pack",
+    "character:validate": "node tools/character-pipeline/cli.mjs validate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -12,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:character": "node --test tools/character-pipeline/tests/character-pipeline.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -37,6 +41,7 @@
     "eslint-config-next": "^16.2.10",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.19",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "vitest": "^4.1.10"

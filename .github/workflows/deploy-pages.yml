@@ -32,6 +32,10 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Character pipeline tests
+        run: npm run test:character
+      - name: Character asset validation
+        run: npm run character:validate
       - name: Lint
         run: npm run lint
       - name: Type check

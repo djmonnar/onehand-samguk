@@ -4,13 +4,21 @@ import type {
   BattleViewEvent,
   BattleViewSnapshot,
   BattleViewSquad,
+  SquadViewState,
 } from "../adapters/battle-view";
 import type { Lane } from "@/types";
 import {
+  type BattleSpriteClipDefinition,
+  type BattleSpriteClipId,
   getBattleSpriteDefinition,
-  getIdleFrameIndices,
-  hasRequiredBattleSpriteFrames,
+  getBattleSpriteClipFrameIndices,
+  resolveAvailableBattleSpriteClip,
+  shouldTransitionBattleSpriteClip,
 } from "../presentation/battle-sprite-registry";
+import {
+  getBattleSpriteEventClipId,
+  getBattleSpritePauseTransition,
+} from "../presentation/battle-sprite-playback";
 
 const WIDTH = 360;
 const HEIGHT = 640;
@@ -19,11 +27,21 @@ const LANE_X: Readonly<Record<Lane, number>> = {
   center: 180,
   right: 300,
 };
+const CLIP_BY_SQUAD_STATE: Readonly<Record<SquadViewState, BattleSpriteClipId>> = {
+  idle: "idle",
+  moving: "move",
+  attacking: "attack",
+  casting: "cast",
+  stunned: "hit",
+  defeated: "defeat",
+};
 
 interface SquadVisual {
   container: Phaser.GameObjects.Container;
   body: Phaser.GameObjects.Graphics;
   heroSprite?: Phaser.GameObjects.Sprite;
+  activeHeroClipId?: BattleSpriteClipId;
+  heroAnimationPausedBySnapshot?: boolean;
   soldierSprites: Phaser.GameObjects.Graphics[];
   hpBar: Phaser.GameObjects.Graphics;
   energyBar: Phaser.GameObjects.Graphics;
@@ -128,7 +146,7 @@ export class BattleScene extends Phaser.Scene {
   private renderSnapshot(snapshot: BattleViewSnapshot): void {
     const visibleIds = new Set(snapshot.squads.map((squad) => squad.id));
     for (const squad of snapshot.squads) {
-      this.renderSquad(squad, snapshot.elapsedMs);
+      this.renderSquad(squad, snapshot.elapsedMs, snapshot.paused);
     }
     for (const [id, visual] of this.visuals) {
       if (!visibleIds.has(id)) {
@@ -140,6 +158,9 @@ export class BattleScene extends Phaser.Scene {
     this.renderWarning(snapshot);
     for (const event of snapshot.events) {
       this.renderEvent(event);
+    }
+    for (const visual of this.visuals.values()) {
+      this.syncHeroAnimationPauseState(visual, snapshot.paused);
     }
 
     if (this.renderedEventIds.size > 240) {
@@ -186,8 +207,13 @@ export class BattleScene extends Phaser.Scene {
     return visual;
   }
 
-  private renderSquad(squad: BattleViewSquad, elapsedMs: number): void {
+  private renderSquad(
+    squad: BattleViewSquad,
+    elapsedMs: number,
+    paused: boolean,
+  ): void {
     const visual = this.visuals.get(squad.id) ?? this.createSquadVisual(squad);
+    this.syncHeroAnimationPauseState(visual, paused);
     const attackBob = !this.reducedMotion && (squad.state === "attacking" || squad.state === "casting")
       ? Math.sin(elapsedMs / 70) * 3
       : 0;
@@ -196,7 +222,10 @@ export class BattleScene extends Phaser.Scene {
 
     if (visual.heroSprite === undefined) {
       this.drawHero(visual.body, squad);
+    } else {
+      this.updateHeroSprite(visual, squad);
     }
+    this.syncHeroAnimationPauseState(visual, paused);
     this.updateSoldiers(visual.soldierSprites, squad);
     this.drawBars(visual.hpBar, visual.energyBar, squad);
     visual.name.setText(squad.isBoss ? `BOSS · ${squad.name}` : squad.name);
@@ -215,18 +244,21 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const texture = this.textures.get(definition.textureKey);
-    if (
-      !hasRequiredBattleSpriteFrames(
-        definition,
-        (frame) => texture.has(String(frame)),
-      )
-    ) {
+    const idleClip = resolveAvailableBattleSpriteClip(
+      definition,
+      "idle",
+      (frame) => texture.has(String(frame)),
+    );
+    if (idleClip === undefined) {
       return undefined;
     }
 
     let sprite: Phaser.GameObjects.Sprite | undefined;
     try {
-      const [firstFrame] = getIdleFrameIndices(definition, this.reducedMotion);
+      const [firstFrame] = getBattleSpriteClipFrameIndices(
+        idleClip,
+        this.reducedMotion,
+      );
       if (firstFrame === undefined) {
         return undefined;
       }
@@ -235,33 +267,122 @@ export class BattleScene extends Phaser.Scene {
         .sprite(0, 0, definition.textureKey, firstFrame)
         .setOrigin(0.5)
         .setScale(squad.isBoss ? 0.88 : 0.75);
-
-      if (this.reducedMotion) {
-        sprite.setFrame(firstFrame);
-        return sprite;
-      }
-
-      if (!this.anims.exists(definition.idleAnimationKey)) {
-        this.anims.create({
-          key: definition.idleAnimationKey,
-          frames: this.anims.generateFrameNumbers(definition.textureKey, {
-            frames: [...definition.frameIndices],
-          }),
-          frameRate: definition.frameRate,
-          repeat: -1,
-        });
-      }
-      if (!this.anims.exists(definition.idleAnimationKey)) {
-        sprite.destroy();
-        return undefined;
-      }
-
-      sprite.play(definition.idleAnimationKey);
       return sprite;
     } catch {
       sprite?.destroy();
       return undefined;
     }
+  }
+
+  private updateHeroSprite(visual: SquadVisual, squad: BattleViewSquad): void {
+    this.transitionHeroSprite(
+      visual,
+      squad,
+      CLIP_BY_SQUAD_STATE[squad.state],
+    );
+  }
+
+  private transitionHeroSprite(
+    visual: SquadVisual,
+    squad: BattleViewSquad,
+    preferredClipId: BattleSpriteClipId,
+  ): void {
+    const sprite = visual.heroSprite;
+    const definition = getBattleSpriteDefinition(squad.heroId);
+    if (sprite === undefined || definition === undefined) {
+      return;
+    }
+
+    const texture = this.textures.get(definition.textureKey);
+    const nextClip = resolveAvailableBattleSpriteClip(
+      definition,
+      preferredClipId,
+      (frame) => texture.has(String(frame)),
+    );
+    if (nextClip === undefined) {
+      return;
+    }
+
+    const currentClip = visual.activeHeroClipId === undefined
+      ? undefined
+      : definition.clips[visual.activeHeroClipId];
+    if (
+      !shouldTransitionBattleSpriteClip(
+        currentClip,
+        nextClip,
+        sprite.anims.isPlaying,
+        this.reducedMotion,
+      )
+    ) {
+      return;
+    }
+
+    const [firstFrame] = getBattleSpriteClipFrameIndices(
+      nextClip,
+      this.reducedMotion,
+    );
+    if (firstFrame === undefined) {
+      return;
+    }
+
+    try {
+      if (this.reducedMotion) {
+        sprite.anims.stop();
+        sprite.setFrame(firstFrame);
+      } else {
+        this.ensureHeroAnimation(definition.textureKey, nextClip);
+        if (!this.anims.exists(nextClip.animationKey)) {
+          sprite.setFrame(firstFrame);
+          return;
+        }
+        sprite.play(nextClip.animationKey);
+      }
+      visual.activeHeroClipId = nextClip.id;
+    } catch {
+      sprite.anims.stop();
+      sprite.setFrame(firstFrame);
+      visual.activeHeroClipId = nextClip.id;
+    }
+  }
+
+  private ensureHeroAnimation(
+    textureKey: string,
+    clip: BattleSpriteClipDefinition,
+  ): void {
+    if (this.anims.exists(clip.animationKey)) {
+      return;
+    }
+
+    this.anims.create({
+      key: clip.animationKey,
+      frames: this.anims.generateFrameNumbers(textureKey, {
+        frames: [...clip.frameIndices],
+      }),
+      frameRate: clip.frameRate,
+      repeat: clip.repeat,
+    });
+  }
+
+  private syncHeroAnimationPauseState(
+    visual: SquadVisual,
+    snapshotPaused: boolean,
+  ): void {
+    const sprite = visual.heroSprite;
+    if (sprite === undefined) {
+      return;
+    }
+
+    const transition = getBattleSpritePauseTransition({
+      snapshotPaused,
+      animationIsPlaying: sprite.anims.isPlaying,
+      pausedBySnapshot: visual.heroAnimationPausedBySnapshot ?? false,
+    });
+    if (transition.command === "pause") {
+      sprite.anims.pause();
+    } else if (transition.command === "resume") {
+      sprite.anims.resume();
+    }
+    visual.heroAnimationPausedBySnapshot = transition.pausedBySnapshot;
   }
 
   private drawHero(graphics: Phaser.GameObjects.Graphics, squad: BattleViewSquad): void {
@@ -402,6 +523,11 @@ export class BattleScene extends Phaser.Scene {
     const visual = this.visuals.get(event.squadId);
     if (squad === undefined || visual === undefined) {
       return;
+    }
+
+    const eventClipId = getBattleSpriteEventClipId(event.kind);
+    if (eventClipId !== undefined) {
+      this.transitionHeroSprite(visual, squad, eventClipId);
     }
 
     const text = event.text

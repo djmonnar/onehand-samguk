@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "humanoid-base",
+  "status": "pass",
+  "asset": "tools/character-pipeline/templates/humanoid-base-idle.png",
+  "mode": "idle-only",
+  "rowCount": 1,
+  "authoredClips": [
+    "idle"
+  ],
+  "idleFilledClips": [],
+  "sha256": "1300b26a5db7ecab458d7d3e8a8facbe084a61904200fdc2afab03ab2231ace5",
+  "manualReview": {
+    "status": "pass",
+    "reviewedAt": "2026-07-17T00:00:00+09:00",
+    "reviewer": "codex-visual-qa",
+    "notes": [
+      "4x preview checked for a clear neutral silhouette, four subtle idle poses, stable ground line, and transparent cell padding."
+    ]
+  },
+  "errors": [],
+  "frames": [
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 0,
+      "globalIndex": 0,
+      "coverage": 0.164063,
+      "baseline": 89,
+      "bounds": {
+        "minX": 28,
+        "minY": 10,
+        "maxX": 57,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 1,
+      "globalIndex": 1,
+      "coverage": 0.164497,
+      "baseline": 89,
+      "bounds": {
+        "minX": 28,
+        "minY": 10,
+        "maxX": 58,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 2,
+      "globalIndex": 2,
+      "coverage": 0.160265,
+      "baseline": 89,
+      "bounds": {
+        "minX": 29,
+        "minY": 11,
+        "maxX": 58,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 3,
+      "globalIndex": 3,
+      "coverage": 0.15549,
+      "baseline": 89,
+      "bounds": {
+        "minX": 28,
+        "minY": 12,
+        "maxX": 57,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    }
+  ]
+}
