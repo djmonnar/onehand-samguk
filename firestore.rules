@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedInUser(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidSaveDocument(userId) {
+      return request.resource.data.keys().hasAll([
+          'ownerUid',
+          'saveVersion',
+          'save',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerUid',
+          'saveVersion',
+          'save',
+          'updatedAt'
+        ])
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid == userId
+        && request.resource.data.saveVersion is int
+        && request.resource.data.saveVersion > 0
+        && request.resource.data.save is map
+        && request.resource.data.save.saveVersion is int
+        && request.resource.data.save.saveVersion == request.resource.data.saveVersion
+        && request.resource.data.save.lastSavedAt is string
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/gameSaves/{saveId} {
+      allow read: if saveId == 'main' && isSignedInUser(userId);
+      allow create, update: if saveId == 'main'
+        && isSignedInUser(userId)
+        && isValidSaveDocument(userId);
+      allow delete: if saveId == 'main' && isSignedInUser(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
