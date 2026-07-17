@@ -27,14 +27,16 @@ afterEach(() => {
 });
 
 describe("home screen", () => {
-  it("shows the real initial player resources and all primary menus", () => {
+  it("shows real resources and only the implemented primary menus", () => {
     render(<HomeScreen />);
 
     expect(screen.getByText("주공")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "금화 20,000" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "옥패 2,000" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "체력 120/120" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /메뉴$/ })).toHaveLength(10);
+    expect(screen.getByRole("img", { name: "관우, 충의의 칼날" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /메뉴$/ })).toHaveLength(4);
+    expect(screen.queryByRole("button", { name: "순위 메뉴" })).not.toBeInTheDocument();
   });
 
   it("opens implemented menus and connects the battle call to formation", async () => {
@@ -43,6 +45,10 @@ describe("home screen", () => {
 
     await user.click(screen.getByRole("button", { name: "장수 메뉴" }));
     expect(useGameStore.getState().screen).toBe("heroes");
+    useGameStore.setState({ screen: "home" });
+
+    await user.click(screen.getByRole("button", { name: "선술집 메뉴" }));
+    expect(useGameStore.getState().screen).toBe("tavern");
     useGameStore.setState({ screen: "home" });
 
     await user.click(screen.getByRole("button", { name: "전투 시작을 위한 편성" }));

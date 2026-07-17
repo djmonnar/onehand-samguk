@@ -12,25 +12,13 @@ interface Notice {
   description: string;
 }
 
-const MENU_ITEMS = [
-  { id: "heroes", label: "장수", glyph: "將", phase: "5단계 장수 성장" },
-  { id: "equipment", label: "무구", glyph: "劍", phase: "5단계 무구 성장" },
-  { id: "tavern", label: "선술집", glyph: "酒", phase: "6단계 선술집" },
-  { id: "shop", label: "상점", glyph: "商", phase: "7단계 상점" },
-  { id: "codex", label: "도감", glyph: "冊" },
-  { id: "upgrade", label: "강화", glyph: "鍛", phase: "5단계 성장" },
-  { id: "guild", label: "군단", glyph: "軍" },
-  { id: "arena", label: "연무장", glyph: "武" },
-  { id: "mission", label: "임무", glyph: "令" },
-  { id: "ranking", label: "순위", glyph: "冠" },
-] as const;
+const PUBLIC_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-const BOTTOM_NAV = [
-  { id: "citadel", label: "성지", glyph: "城" },
-  { id: "battlefield", label: "전장", glyph: "⚔" },
-  { id: "main", label: "메인", glyph: "漢" },
-  { id: "bag", label: "가방", glyph: "囊" },
-  { id: "strategy", label: "전략", glyph: "策" },
+const MENU_ITEMS = [
+  { id: "heroes", label: "장수", glyph: "將" },
+  { id: "equipment", label: "무구", glyph: "劍" },
+  { id: "tavern", label: "선술집", glyph: "酒" },
+  { id: "shop", label: "상점", glyph: "商" },
 ] as const;
 
 const TOP_NOTICE: Record<TopBarAction, Notice> = {
@@ -64,25 +52,32 @@ const TOP_NOTICE: Record<TopBarAction, Notice> = {
   },
 };
 
-function HeroStandee({
+function HeroIdleSprite({
   name,
   title,
-  variant,
 }: {
   name: string;
   title: string;
-  variant: "liu" | "guan" | "zhang";
 }) {
   return (
-    <div className={`hero-standee hero-standee-${variant}`} aria-label={`${name}, ${title}`}>
-      <span className="standee-weapon" aria-hidden="true" />
-      <span className="standee-head" aria-hidden="true">
-        <i />
+    <figure
+      className="hero-idle-sprite"
+      role="img"
+      aria-label={`${name}, ${title}`}
+    >
+      <span className="hero-idle-sprite__viewport" aria-hidden="true">
+        <span
+          className="hero-idle-sprite__sheet"
+          style={{
+            backgroundImage: `url("${PUBLIC_BASE_PATH}/assets/heroes/battle/guan-yu.png")`,
+          }}
+        />
       </span>
-      <span className="standee-body" aria-hidden="true" />
-      <strong>{name}</strong>
-      <small>{title}</small>
-    </div>
+      <figcaption>
+        <strong>{name}</strong>
+        <small>{title}</small>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -106,27 +101,9 @@ export function HomeScreen() {
       ? "첫 원정을 시작하세요"
       : `${clearedInChapter}/10 정벌 완료`;
 
-  const openMenuNotice = (item: (typeof MENU_ITEMS)[number]) => {
-    if (
-      item.id === "heroes" ||
-      item.id === "equipment" ||
-      item.id === "tavern" ||
-      item.id === "shop"
-    ) {
-      setScreen(item.id);
-      return;
-    }
-    setNotice({
-      title: item.label,
-      description: "phase" in item
-        ? `${item.phase}에서 실제 기능으로 열립니다. 이번 수직 슬라이스에서는 후속 단계 안내만 제공합니다.`
-        : `${item.label} 콘텐츠는 추후 업데이트 예정입니다.`,
-    });
-  };
-
   return (
     <main className="home-screen" aria-label="한손삼국지 메인 화면">
-      <TopResourceBar onAction={(action) => setNotice(TOP_NOTICE[action])} />
+      <TopResourceBar compact onAction={(action) => setNotice(TOP_NOTICE[action])} />
 
       <section className="home-stage" aria-labelledby="home-logo">
         <div className="home-sun" aria-hidden="true" />
@@ -137,10 +114,8 @@ export function HomeScreen() {
           <i aria-hidden="true">義</i>
         </header>
 
-        <div className="hero-lineup">
-          <HeroStandee name="관우" title="충의의 칼날" variant="guan" />
-          <HeroStandee name="유비" title="인덕의 주군" variant="liu" />
-          <HeroStandee name="장비" title="호걸의 포효" variant="zhang" />
+        <div className="hero-lineup" aria-label="대표 장수">
+          <HeroIdleSprite name="관우" title="충의의 칼날" />
         </div>
 
         <PixelFrame className="chapter-card">
@@ -178,44 +153,16 @@ export function HomeScreen() {
         </PixelFrame>
       </section>
 
-      <nav className="home-menu-grid" aria-label="주요 게임 메뉴">
+      <nav className="home-primary-dock" aria-label="주요 게임 메뉴">
         {MENU_ITEMS.map((item) => (
           <button
             type="button"
             key={item.id}
-            onClick={() => openMenuNotice(item)}
+            onClick={() => setScreen(item.id)}
             aria-label={`${item.label} 메뉴`}
           >
             <span aria-hidden="true">{item.glyph}</span>
             <strong>{item.label}</strong>
-            {(item.id === "heroes" || item.id === "mission") && (
-              <i className="alert-dot" aria-hidden="true" />
-            )}
-          </button>
-        ))}
-      </nav>
-
-      <nav className="bottom-navigation" aria-label="하단 내비게이션">
-        {BOTTOM_NAV.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            aria-current={item.id === "main" ? "page" : undefined}
-            onClick={() => {
-              if (item.id === "battlefield") {
-                setScreen("formation");
-              } else if (item.id === "bag") {
-                setScreen("equipment");
-              } else if (item.id !== "main") {
-                setNotice({
-                  title: item.label,
-                  description: `${item.label} 화면은 추후 업데이트 예정입니다.`,
-                });
-              }
-            }}
-          >
-            <span aria-hidden="true">{item.glyph}</span>
-            <small>{item.label}</small>
           </button>
         ))}
       </nav>

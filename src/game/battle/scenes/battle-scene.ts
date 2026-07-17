@@ -6,6 +6,11 @@ import type {
   BattleViewSquad,
 } from "../adapters/battle-view";
 import type { Lane } from "@/types";
+import {
+  getBattleSpriteDefinition,
+  getIdleFrameIndices,
+  hasRequiredBattleSpriteFrames,
+} from "../presentation/battle-sprite-registry";
 
 const WIDTH = 360;
 const HEIGHT = 640;
@@ -18,6 +23,7 @@ const LANE_X: Readonly<Record<Lane, number>> = {
 interface SquadVisual {
   container: Phaser.GameObjects.Container;
   body: Phaser.GameObjects.Graphics;
+  heroSprite?: Phaser.GameObjects.Sprite;
   soldierSprites: Phaser.GameObjects.Graphics[];
   hpBar: Phaser.GameObjects.Graphics;
   energyBar: Phaser.GameObjects.Graphics;
@@ -36,6 +42,27 @@ export class BattleScene extends Phaser.Scene {
     super({ key: "one-hand-battle" });
     this.bridge = bridge;
     this.reducedMotion = reducedMotion;
+  }
+
+  preload(): void {
+    const queuedTextureKeys = new Set<string>();
+    for (const squad of this.bridge.getSnapshot().squads) {
+      const definition = getBattleSpriteDefinition(squad.heroId);
+      if (
+        definition === undefined
+        || squad.battleSpriteAsset === undefined
+        || queuedTextureKeys.has(definition.textureKey)
+        || this.textures.exists(definition.textureKey)
+      ) {
+        continue;
+      }
+
+      queuedTextureKeys.add(definition.textureKey);
+      this.load.spritesheet(definition.textureKey, squad.battleSpriteAsset, {
+        frameWidth: definition.frameWidth,
+        frameHeight: definition.frameHeight,
+      });
+    }
   }
 
   create(): void {
@@ -125,6 +152,8 @@ export class BattleScene extends Phaser.Scene {
     const soldiers = this.add.container(0, 0);
     const soldierSprites = this.createSoldiers(soldiers, squad);
     const body = this.add.graphics();
+    const heroSprite = this.createHeroSprite(squad);
+    body.setVisible(heroSprite === undefined);
     const hpBar = this.add.graphics();
     const energyBar = this.add.graphics();
     const name = this.add.text(0, -43, squad.name, {
@@ -136,8 +165,23 @@ export class BattleScene extends Phaser.Scene {
       strokeThickness: 3,
     }).setOrigin(0.5);
 
-    container.add([soldiers, body, hpBar, energyBar, name]);
-    const visual = { container, body, soldierSprites, hpBar, energyBar, name };
+    container.add([
+      soldiers,
+      body,
+      ...(heroSprite === undefined ? [] : [heroSprite]),
+      hpBar,
+      energyBar,
+      name,
+    ]);
+    const visual = {
+      container,
+      body,
+      ...(heroSprite === undefined ? {} : { heroSprite }),
+      soldierSprites,
+      hpBar,
+      energyBar,
+      name,
+    };
     this.visuals.set(squad.id, visual);
     return visual;
   }
@@ -150,10 +194,74 @@ export class BattleScene extends Phaser.Scene {
     visual.container.setPosition(squad.x, squad.y + attackBob);
     visual.container.setAlpha(squad.alive ? 1 : 0.36);
 
-    this.drawHero(visual.body, squad);
+    if (visual.heroSprite === undefined) {
+      this.drawHero(visual.body, squad);
+    }
     this.updateSoldiers(visual.soldierSprites, squad);
     this.drawBars(visual.hpBar, visual.energyBar, squad);
     visual.name.setText(squad.isBoss ? `BOSS · ${squad.name}` : squad.name);
+  }
+
+  private createHeroSprite(
+    squad: BattleViewSquad,
+  ): Phaser.GameObjects.Sprite | undefined {
+    const definition = getBattleSpriteDefinition(squad.heroId);
+    if (
+      definition === undefined
+      || squad.battleSpriteAsset === undefined
+      || !this.textures.exists(definition.textureKey)
+    ) {
+      return undefined;
+    }
+
+    const texture = this.textures.get(definition.textureKey);
+    if (
+      !hasRequiredBattleSpriteFrames(
+        definition,
+        (frame) => texture.has(String(frame)),
+      )
+    ) {
+      return undefined;
+    }
+
+    let sprite: Phaser.GameObjects.Sprite | undefined;
+    try {
+      const [firstFrame] = getIdleFrameIndices(definition, this.reducedMotion);
+      if (firstFrame === undefined) {
+        return undefined;
+      }
+
+      sprite = this.add
+        .sprite(0, 0, definition.textureKey, firstFrame)
+        .setOrigin(0.5)
+        .setScale(squad.isBoss ? 0.88 : 0.75);
+
+      if (this.reducedMotion) {
+        sprite.setFrame(firstFrame);
+        return sprite;
+      }
+
+      if (!this.anims.exists(definition.idleAnimationKey)) {
+        this.anims.create({
+          key: definition.idleAnimationKey,
+          frames: this.anims.generateFrameNumbers(definition.textureKey, {
+            frames: [...definition.frameIndices],
+          }),
+          frameRate: definition.frameRate,
+          repeat: -1,
+        });
+      }
+      if (!this.anims.exists(definition.idleAnimationKey)) {
+        sprite.destroy();
+        return undefined;
+      }
+
+      sprite.play(definition.idleAnimationKey);
+      return sprite;
+    } catch {
+      sprite?.destroy();
+      return undefined;
+    }
   }
 
   private drawHero(graphics: Phaser.GameObjects.Graphics, squad: BattleViewSquad): void {

@@ -6,6 +6,7 @@ export type SquadViewState = "idle" | "moving" | "attacking" | "casting" | "stun
 export interface BattleViewSquad {
   id: string;
   heroId?: string;
+  battleSpriteAsset?: string;
   name: string;
   side: "ally" | "enemy";
   lane: Lane;
