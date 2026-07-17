@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "frameCount": 4,
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "baseline": 89,
+  "footAnchorX": 48,
+  "targetHeight": 80,
+  "targetWidth": 88,
+  "alphaThreshold": 24,
+  "chromaKey": "auto",
+  "chromaTransparentDistance": 12,
+  "chromaOpaqueDistance": 220,
+  "previewScale": 4,
+  "coverageMin": 0.12,
+  "coverageMax": 0.55,
+  "id": "guan-yu",
+  "displayName": "관우",
+  "sheetMode": "auto",
+  "clips": {
+    "idle": {
+      "row": 0,
+      "source": "references/generated/guan-yu-idle-source.png"
+    },
+    "move": {
+      "row": 1,
+      "source": "references/generated/guan-yu-move-source.png"
+    },
+    "attack": {
+      "row": 2,
+      "source": "references/generated/guan-yu-attack-source.png"
+    },
+    "cast": {
+      "row": 3,
+      "source": "references/generated/guan-yu-cast-source.png"
+    },
+    "hit": {
+      "row": 4,
+      "source": "references/generated/guan-yu-hit-source.png"
+    },
+    "defeat": {
+      "row": 5,
+      "source": "references/generated/guan-yu-defeat-source.png"
+    }
+  },
+  "output": "public/assets/heroes/battle/guan-yu.png",
+  "preview": "references/generated/guan-yu-battle-preview-4x.png"
+}

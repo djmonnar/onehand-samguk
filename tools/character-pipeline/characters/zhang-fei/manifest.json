@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "frameCount": 4,
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "baseline": 89,
+  "footAnchorX": 48,
+  "targetHeight": 80,
+  "targetWidth": 88,
+  "alphaThreshold": 24,
+  "chromaKey": "auto",
+  "chromaTransparentDistance": 12,
+  "chromaOpaqueDistance": 220,
+  "previewScale": 4,
+  "coverageMin": 0.12,
+  "coverageMax": 0.55,
+  "id": "zhang-fei",
+  "displayName": "장비",
+  "sheetMode": "auto",
+  "clips": {
+    "idle": {
+      "row": 0,
+      "source": "references/generated/zhang-fei-idle-source.png"
+    },
+    "move": {
+      "row": 1,
+      "source": "references/generated/zhang-fei-move-source.png"
+    },
+    "attack": {
+      "row": 2,
+      "source": "references/generated/zhang-fei-attack-source.png"
+    },
+    "cast": {
+      "row": 3,
+      "source": "references/generated/zhang-fei-cast-source.png"
+    },
+    "hit": {
+      "row": 4,
+      "source": "references/generated/zhang-fei-hit-source.png"
+    },
+    "defeat": {
+      "row": 5,
+      "source": "references/generated/zhang-fei-defeat-source.png"
+    }
+  },
+  "output": "public/assets/heroes/battle/zhang-fei.png",
+  "preview": "references/generated/zhang-fei-battle-preview-4x.png"
+}

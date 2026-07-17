@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "liu-bei",
+  "status": "pass",
+  "asset": "public/assets/heroes/battle/liu-bei.png",
+  "mode": "idle-only",
+  "rowCount": 1,
+  "authoredClips": [
+    "idle"
+  ],
+  "idleFilledClips": [],
+  "sha256": "4c3ab9faa248856d01e1ff2cb8b720f66b4a13b5263998bee8741c94b3d4c44e",
+  "manualReview": {
+    "status": "pending",
+    "reviewedAt": null,
+    "reviewer": null,
+    "notes": []
+  },
+  "errors": [],
+  "frames": [
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 0,
+      "globalIndex": 0,
+      "coverage": 0.20714,
+      "baseline": 89,
+      "bounds": {
+        "minX": 30,
+        "minY": 11,
+        "maxX": 79,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 1,
+      "globalIndex": 1,
+      "coverage": 0.224609,
+      "baseline": 89,
+      "bounds": {
+        "minX": 31,
+        "minY": 10,
+        "maxX": 83,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 2,
+      "globalIndex": 2,
+      "coverage": 0.204644,
+      "baseline": 89,
+      "bounds": {
+        "minX": 31,
+        "minY": 11,
+        "maxX": 80,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 3,
+      "globalIndex": 3,
+      "coverage": 0.208659,
+      "baseline": 89,
+      "bounds": {
+        "minX": 31,
+        "minY": 11,
+        "maxX": 80,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    }
+  ]
+}

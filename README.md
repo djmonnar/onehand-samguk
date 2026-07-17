@@ -114,7 +114,25 @@ src/
 e2e/                         # Playwright 모바일 전체 플레이 흐름
 firestore.rules              # 사용자 UID 격리 보안 규칙
 .github/workflows/           # GitHub Pages 품질 게이트와 배포
+tools/character-pipeline/    # 인간형 시트 scaffold·정규화·검증 CLI
+docs/character-production-pipeline.md # 캐릭터 제작·프롬프트·QA 규약
 ```
+
+## 캐릭터 제작 파이프라인
+
+전투 장수는 공통 96×96 인간형 셀을 사용합니다. 한 클립은 가로 4프레임이며, 완성 마스터 시트는 `idle → move → attack → cast → hit → defeat` 순서의 4열×6행, 384×576 RGBA PNG입니다. 현재 관우·유비처럼 384×96인 기존 idle 전용 시트도 그대로 동작하고, 없는 클립은 idle 또는 Phaser 도형으로 안전하게 대체됩니다.
+
+`package.json`에 등록된 표준 흐름은 다음과 같습니다. 도구 동작을 바꾸면 `tools/character-pipeline/README.md`와 제작 규약도 함께 갱신해야 합니다.
+
+```powershell
+npm run character:new -- zhang-fei --name "장비"
+# references/generated/zhang-fei-idle-source.png 등 생성 원본 준비
+npm run character:pack -- zhang-fei
+npm run character:validate -- zhang-fei
+npm run test:character
+```
+
+생성 원본과 4배 preview는 Git에서 제외된 `references/generated/`에 두고, 검수된 최종 PNG만 `public/assets/heroes/battle/`에 커밋합니다. 캐릭터 제작 규격, 고정 프롬프트, manifest와 QA 절차는 [`docs/character-production-pipeline.md`](docs/character-production-pipeline.md)를 따릅니다.
 
 ## 검증
 
@@ -122,6 +140,7 @@ firestore.rules              # 사용자 UID 격리 보안 규칙
 npm run lint
 npm run typecheck
 npm run test
+npm run test:character
 npm run test:e2e
 npm run build
 ```
@@ -130,7 +149,7 @@ npm run build
 
 - ESLint 경고 0개
 - TypeScript 오류 0개
-- Vitest 35개 파일·198개 테스트 통과
+- 전체 Vitest와 캐릭터 파이프라인 테스트 통과
 - Playwright 모바일 Chrome E2E 1개 통과
 - Next.js production build와 GitHub Pages 정적 export 통과
 - 모바일 393×852 시각 검수: 가로 오버플로 0, 44px 미만 조작 요소 0
@@ -150,11 +169,12 @@ npx firebase-tools deploy --only firestore:rules --project samguk-22169
 
 ## 에셋 현황과 알려진 제한
 
-- 관우와 유비는 자체 제작한 4프레임 픽셀 스프라이트 시트로 Phaser 전투에서 움직입니다. 관우는 정보량을 줄인 메인 화면의 대표 장수로도 표시됩니다.
+- 관우와 유비는 자체 제작한 96×96 4프레임 idle 픽셀 스프라이트 시트로 Phaser 전투에서 움직입니다. 관우는 정보량을 줄인 메인 화면의 대표 장수로도 표시됩니다.
 - 스프라이트 시트는 영웅 데이터의 `battleSpriteAsset` 경로에서 읽고 GitHub Pages `basePath`를 반영합니다. 파일이 없거나 프레임이 손상된 장수는 기존 Phaser 도형으로 안전하게 대체됩니다.
+- 표시 계층은 6개 전투 클립을 받을 수 있으며 384×96 idle 시트와 384×576 마스터 시트를 함께 지원합니다. 에셋 경로와 애니메이션 규격은 저장 데이터와 전투 계산에 포함되지 않습니다.
 - 나머지 메인·선술집·상점·카드 장식과 미완성 장수·병사·배경·효과는 React/CSS 또는 Phaser 도형·문자 기반 플레이스홀더입니다.
 - `references/`의 네 디자인 참고 이미지는 런타임에서 로드하지 않습니다. 생성 작업용 고해상도 원본도 런타임과 저장 데이터에서 분리합니다. 자세한 목록은 `docs/asset-manifest.md`에 있습니다.
 - MVP 챕터는 황건적의 난 1개이며, 실제 결제·서버 권위형 치트 방지·다중 챕터는 포함하지 않습니다.
 - 상점 일일/주간 기준은 기기 현지 시간입니다. 서비스 계층이 분리되어 있어 추후 서버 시간으로 교체할 수 있습니다.
 
-다음 우선순위는 장비한 무기와 역할이 잘 드러나는 장비 화면용 장수 연출, 장비 장착 피드백, 추가 장수·보스 스프라이트와 효과음입니다.
+다음 우선순위는 장비(`zhang-fei`) idle로 공통 파이프라인을 검증한 뒤 관우·유비 전투 클립, 장각 보스, 병종별 병사를 완성하는 것입니다. 장비 화면 연출과 장착 피드백은 이 전투 기반 뒤에 진행합니다.

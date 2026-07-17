@@ -113,6 +113,22 @@
 - [x] Next.js GitHub Pages 정적 export, basePath, PWA scope
 - [x] Actions 품질 게이트·Pages 배포 workflow
 
+### 8단계 — 반복 캐릭터 제작 기반
+
+- [x] 96×96 셀, 4프레임, baseline 89의 공통 인간형 계약 정의
+- [x] `idle → move → attack → cast → hit → defeat` 4열×6행 Phaser clip registry와 우선순위 정의
+- [x] 기존 384×96 idle 시트, 누락 clip의 idle 대체, 에셋 누락 시 Phaser `Graphics` 폴백 유지
+- [x] 투명/자동 크로마 원본의 연결 요소 분리, 공통 스케일, 발 정렬, nearest-neighbor packer 구성
+- [x] `character:new`, `character:pack`, `character:validate`, `test:character` 명령과 장수별 manifest·prompt·QA scaffold 구성
+- [x] 일반 피해·치명타의 transient hit, 일시정지·reduced motion을 표시 계층에서 처리
+- [x] `tools/character-pipeline/templates/humanoid-base-idle.png` 공통 기준 이미지 제작·시각 검수
+- [ ] 장비(`zhang-fei`) idle로 신규 장수 전체 흐름 검증
+- [ ] 관우·유비 move/attack/cast/hit/defeat 제작
+- [ ] 장각 보스와 병종별 병사 제작
+- [x] 캐릭터 validator와 전용 테스트를 PR·배포 품질 게이트에 연결
+
+상세 규격: `docs/character-production-pipeline.md`
+
 ## 4. 테스트 전략과 최종 E2E
 
 - 전투: 피해, 치명타, 병종 상성, 기력, 스킬, 군령, 이동, 장각 패턴, 무구/강화 효과
@@ -123,6 +139,7 @@
 - 저장: 마이그레이션, 손상 복구, 로컬 영속성, 클라우드 envelope/최신본 선택
 - E2E: 신규 저장 → 편성 → Phaser 전투 → 1전 승리 → 임시 강화 → 다음 전투 → 장각 최초 등용 → 선술집 1회 등용 → 상점 구매 → 무구 장착 → 새로고침 영속성
 - 브라우저 시각 감사: 393×852, 가로 오버플로 0, 44px 미만 조작 요소 0, 콘솔 오류 0
+- 캐릭터: `npm run test:character`, 전체 런타임 PNG validate, 4배 preview, 실제 360×640 Phaser 상태 전환·폴백 확인
 
 ## 5. 완료 후 확장 경계
 
@@ -130,5 +147,6 @@
 - 상점 날짜는 기기 현지 시간을 사용하며 서비스 계층을 추후 서버 시간으로 교체한다.
 - [x] 메인 정보 밀도를 줄이고 실제 이동 경로가 있는 핵심 메뉴 4개와 원정 CTA만 남긴다.
 - [x] 관우·유비 96×96 4프레임 idle 시트를 제작하고 영웅 데이터 경로, Phaser 프리로드, 애니메이션, 도형 폴백에 연결한다.
+- [x] 전투 계산과 저장 데이터를 바꾸지 않는 6클립 표시 계약, packer, validator, 장수별 제작 기록 구조를 마련한다.
 - 도형·문자 기반 임시 픽셀 에셋은 같은 데이터 경로와 렌더러 경계에서 장수별로 점진 교체한다.
-- 다음 우선순위는 장비 화면 연출과 장착 피드백, 추가 장수·보스·배너, 효과음, 서버 권위 시간·밸런스 데이터다.
+- 다음 우선순위는 장비(`zhang-fei`) → 관우·유비 전투 클립 → 장각 → 병종별 병사다. 장비 화면 연출과 장착 피드백, 추가 배너, 효과음은 그 뒤에 진행한다.

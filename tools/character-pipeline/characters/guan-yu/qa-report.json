@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "guan-yu",
+  "status": "pass",
+  "asset": "public/assets/heroes/battle/guan-yu.png",
+  "mode": "idle-only",
+  "rowCount": 1,
+  "authoredClips": [
+    "idle"
+  ],
+  "idleFilledClips": [],
+  "sha256": "023fa42021d0cbd595e157ee28740785a53ada4eb714b32c7bac7e19da188efe",
+  "manualReview": {
+    "status": "pending",
+    "reviewedAt": null,
+    "reviewer": null,
+    "notes": []
+  },
+  "errors": [],
+  "frames": [
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 0,
+      "globalIndex": 0,
+      "coverage": 0.277886,
+      "baseline": 89,
+      "bounds": {
+        "minX": 23,
+        "minY": 9,
+        "maxX": 77,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 1,
+      "globalIndex": 1,
+      "coverage": 0.272244,
+      "baseline": 89,
+      "bounds": {
+        "minX": 22,
+        "minY": 10,
+        "maxX": 78,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 2,
+      "globalIndex": 2,
+      "coverage": 0.259332,
+      "baseline": 89,
+      "bounds": {
+        "minX": 21,
+        "minY": 12,
+        "maxX": 77,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    },
+    {
+      "clip": "idle",
+      "row": 0,
+      "index": 3,
+      "globalIndex": 3,
+      "coverage": 0.259332,
+      "baseline": 89,
+      "bounds": {
+        "minX": 21,
+        "minY": 12,
+        "maxX": 77,
+        "maxY": 89
+      },
+      "boundaryPixels": 0,
+      "transparentRgbPixels": 0,
+      "magentaFringePixels": 0
+    }
+  ]
+}

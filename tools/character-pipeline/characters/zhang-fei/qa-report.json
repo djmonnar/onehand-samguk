@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "zhang-fei",
+  "status": "pending",
+  "asset": "public/assets/heroes/battle/zhang-fei.png",
+  "mode": null,
+  "rowCount": 0,
+  "authoredClips": [],
+  "idleFilledClips": [],
+  "sha256": null,
+  "manualReview": {
+    "status": "pending",
+    "reviewedAt": null,
+    "reviewer": null,
+    "notes": []
+  },
+  "errors": [],
+  "frames": []
+}
