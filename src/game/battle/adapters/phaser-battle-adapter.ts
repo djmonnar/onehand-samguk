@@ -4,7 +4,6 @@ import {
   createBattleSetup,
   type BattleEvent,
   type BattleState,
-  type SquadState,
 } from "@/game/battle";
 import { getStageById } from "@/data";
 import type { Formation, GameSave, Lane } from "@/types";
@@ -14,10 +13,9 @@ import type {
   BattleSceneBridge,
   BattleViewEvent,
   BattleViewSnapshot,
-  BattleViewSquad,
   PhaserBattleController,
-  SquadViewState,
 } from "./battle-view";
+import { toBattleViewSquad } from "./battle-view-mapper";
 import { engineCommand } from "./engine-command";
 
 interface PhaserBattleCompletion {
@@ -35,34 +33,6 @@ export interface CreatePhaserBattleAdapterOptions {
   debug: boolean;
   onSnapshot: (snapshot: BattleViewSnapshot) => void;
   onComplete: (result: PhaserBattleCompletion) => void;
-}
-
-function viewState(action: SquadState["action"]): SquadViewState {
-  if (action === "relocating") {
-    return "moving";
-  }
-  return action;
-}
-
-function viewSquad(squad: SquadState): BattleViewSquad {
-  return {
-    id: squad.id,
-    ...(squad.heroId === undefined ? {} : { heroId: squad.heroId }),
-    name: squad.name,
-    side: squad.team,
-    lane: squad.lane,
-    troopType: squad.troopType,
-    hp: squad.hp,
-    maxHp: squad.maxHp,
-    energy: squad.energy,
-    maxEnergy: 100,
-    x: squad.position.x,
-    y: squad.position.y,
-    alive: squad.alive,
-    state: viewState(squad.action),
-    isBoss: squad.isBoss ?? false,
-    movementRemaining: squad.moveUsed ? 0 : 1,
-  };
 }
 
 function eventText(event: BattleEvent): BattleViewEvent | null {
@@ -143,7 +113,7 @@ function toViewSnapshot(
     autoSkill: state.autoSkill,
     commandPoints: state.commandPoints,
     status,
-    squads: Object.values(state.squads).map(viewSquad),
+    squads: Object.values(state.squads).map((squad) => toBattleViewSquad(squad)),
     events: events.flatMap((event) => {
       const viewEvent = eventText(event);
       return viewEvent === null ? [] : [viewEvent];

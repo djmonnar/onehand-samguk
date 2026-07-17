@@ -154,7 +154,7 @@ test("new save completes the mobile home-to-battle victory flow and persists for
   await page.reload();
   await expect(page.getByRole("main", { name: "한손삼국지 메인 화면" })).toBeVisible();
   await expect(page.getByRole("button", { name: "체력 110/120" })).toBeVisible();
-  await page.getByRole("button", { name: /전장/ }).click();
+  await page.getByRole("button", { name: "전투 시작을 위한 편성" }).click();
   await expect(page.getByRole("heading", { name: "삼군 편성" })).toBeVisible();
   await expect(page.getByRole("button", { name: /좌군 슬롯 선택, 관우 배치됨/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /중군 슬롯 선택, 유비 배치됨/ })).toBeVisible();
